@@ -3,6 +3,7 @@ package lockstep
 import (
 	"context"
 	"log"
+	"time"
 )
 
 type Input interface {
@@ -19,6 +20,7 @@ type Op func(
 	inputs InputSnapshot,
 	state StateStore,
 	outputs OutputStore,
+	dt time.Duration,
 )
 
 type InputStore interface {

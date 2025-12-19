@@ -44,6 +44,7 @@ func main() {
 		inputs lockstep.InputSnapshot,
 		state lockstep.StateStore,
 		outputs lockstep.OutputStore,
+		dt time.Duration,
 	) {
 		const setpoint = 21.0
 

@@ -79,7 +79,7 @@ func (e *Engine) runScan(ctx context.Context) {
 	e.outputs.Clear()
 
 	for _, op := range e.ops {
-		op(inputSnap, e.state, e.outputs)
+		op(inputSnap, e.state, e.outputs, e.timestep)
 	}
 
 	for _, out := range e.outputsList {
