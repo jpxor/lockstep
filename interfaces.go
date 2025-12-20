@@ -32,6 +32,7 @@ type InputStore interface {
 type StateStore interface {
 	ValueReader
 	ValueWriter
+	Namespace(name string) StateStore
 }
 
 type OutputStore interface {

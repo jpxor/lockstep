@@ -43,3 +43,11 @@ func (s *ValueStore) Snapshot() InputSnapshot {
 	}
 	return snapshot
 }
+
+// Namespace returns a namespaced view
+func (s *ValueStore) Namespace(name string) StateStore {
+	return &NamespaceStore{
+		parent: s,
+		prefix: name + ".",
+	}
+}

@@ -2,9 +2,15 @@ package lockstep
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"time"
 )
+
+type NamedOp struct {
+	name  string
+	apply Op
+}
 
 type Engine struct {
 	timestep time.Duration
@@ -15,7 +21,7 @@ type Engine struct {
 
 	inputsList  []Input
 	outputsList []Output
-	ops         []Op
+	ops         []NamedOp
 
 	inputsValidated bool
 
@@ -44,10 +50,23 @@ func (e *Engine) AddOutput(out Output) {
 }
 
 func (e *Engine) AppendOp(op Op) {
-	e.ops = append(e.ops, op)
+	e.ops = append(e.ops, NamedOp{"", op})
+}
+
+func (e *Engine) AppendNamedOp(name string, op Op) {
+	e.ops = append(e.ops, NamedOp{name, op})
 }
 
 func (e *Engine) Start(ctx context.Context) {
+	// set default op name if not provided
+	// based on index
+	for i, op := range e.ops {
+		if op.name == "" {
+			op.name = "op_" + fmt.Sprint(i)
+		}
+	}
+
+	// start inputs processing
 	for _, in := range e.inputsList {
 		in.Start(ctx, e.inputs, e.logger)
 	}
@@ -79,7 +98,8 @@ func (e *Engine) runScan(ctx context.Context) {
 	e.outputs.Clear()
 
 	for _, op := range e.ops {
-		op(inputSnap, e.state, e.outputs, e.timestep)
+		namespacedState := e.state.Namespace(op.name)
+		op.apply(inputSnap, namespacedState, e.outputs, e.timestep)
 	}
 
 	if !e.validateOutputs(e.outputs) {
