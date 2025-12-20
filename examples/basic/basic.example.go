@@ -47,7 +47,6 @@ func main() {
 		dt time.Duration,
 	) {
 		const setpoint = 21.0
-
 		temp := get.Float64(inputs, "temp_c")
 		set.Bool(outputs, "heater_on", temp < setpoint)
 	})

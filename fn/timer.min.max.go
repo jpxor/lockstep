@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/jpxor/lockstep"
-	"github.com/jpxor/lockstep/timer"
 )
 
 func MinOnTime(
@@ -14,7 +13,7 @@ func MinOnTime(
 	minTime time.Duration,
 	dt time.Duration,
 ) bool {
-	return timer.TOFF(
+	return TOFF(
 		state,
 		"minon_"+name,
 		request,
@@ -30,13 +29,12 @@ func MaxOnTime(
 	maxTime time.Duration,
 	dt time.Duration,
 ) bool {
-	timedOut := timer.TON(
+	timedOut := TON(
 		state,
 		"maxon_"+name,
 		request,
 		maxTime,
 		dt,
 	)
-
 	return request && !timedOut
 }
