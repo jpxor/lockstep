@@ -82,6 +82,11 @@ func (e *Engine) runScan(ctx context.Context) {
 		op(inputSnap, e.state, e.outputs, e.timestep)
 	}
 
+	if !e.validateOutputs(e.outputs) {
+		e.logger.Fatal("invalid outputs detected, aborting")
+		return
+	}
+
 	for _, out := range e.outputsList {
 		out.Commit(ctx, e.outputs)
 	}
@@ -102,4 +107,24 @@ func (e *Engine) validateInputs(inputSnap InputSnapshot) bool {
 	}
 	e.inputsValidated = true
 	return true
+}
+
+func (e *Engine) validateOutputs(outputs OutputStore) bool {
+	valid := true
+	definedOutputs := make(map[string]bool)
+
+	for _, out := range e.outputsList {
+		definedOutputs[out.Name()] = true
+		if _, ok := outputs.Get(out.Name()); !ok && !out.Optional() {
+			e.logger.Printf("error: required output '%s' has not been set", out.Name())
+			valid = false
+		}
+	}
+	for name := range e.outputs.values {
+		if _, ok := definedOutputs[name]; !ok {
+			e.logger.Printf("error: output '%s' has been set but is not defined", name)
+			valid = false
+		}
+	}
+	return valid
 }

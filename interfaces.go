@@ -13,6 +13,7 @@ type Input interface {
 
 type Output interface {
 	Name() string
+	Optional() bool
 	Commit(ctx context.Context, outputs OutputStore) error
 }
 

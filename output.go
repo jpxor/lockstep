@@ -6,8 +6,9 @@ import "context"
 type CommitFunc[T any] func(ctx context.Context, val T) error
 
 type SimpleOutput[T any] struct {
-	name   string
-	commit CommitFunc[T]
+	name     string
+	commit   CommitFunc[T]
+	optional bool
 }
 
 func NewOutput[T any](
@@ -18,6 +19,15 @@ func NewOutput[T any](
 		name:   name,
 		commit: commit,
 	}
+}
+
+func (o *SimpleOutput[T]) MakeOptional() *SimpleOutput[T] {
+	o.optional = true
+	return o
+}
+
+func (o *SimpleOutput[T]) Optional() bool {
+	return o.optional
 }
 
 func (o *SimpleOutput[T]) Name() string {
